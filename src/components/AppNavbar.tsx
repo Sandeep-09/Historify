@@ -5,12 +5,12 @@ import {
   TrendingUp,
   Gauge,
   Flame,
-  BarChart3,
-  ArrowLeft,
+  Home,
   Eye,
 } from "lucide-react";
 
 const navItems = [
+  { path: "/", label: "Home", icon: <Home size={14} /> },
   { path: "/screener", label: "Screener", icon: <Monitor size={14} /> },
   { path: "/daily-jones", label: "Daily Jones", icon: <TrendingUp size={14} /> },
   { path: "/r-factor", label: "R-Factor", icon: <Gauge size={14} /> },
@@ -30,7 +30,7 @@ const AppNavbar = () => {
       <div className="flex items-center gap-4">
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <Eye size={13} className="text-primary-foreground" />
