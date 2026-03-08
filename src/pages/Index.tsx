@@ -71,34 +71,10 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      {/* Navbar */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-background/60 backdrop-blur-xl border-b border-border/30"
-      >
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-            <Eye size={16} className="text-primary-foreground" />
-          </div>
-          <span className="font-sans text-lg font-bold text-foreground tracking-tight">NEXUS</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-bold ml-1">PRO</span>
-        </div>
-        <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-          <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-          <button onClick={() => navigate("/screener")} className="hover:text-foreground transition-colors">Screener</button>
-          <button onClick={() => navigate("/daily-jones")} className="hover:text-foreground transition-colors">Daily Jones</button>
-          <button onClick={() => navigate("/r-factor")} className="hover:text-foreground transition-colors">R-Factor</button>
-          <button onClick={() => navigate("/sectorial-flow")} className="hover:text-foreground transition-colors">Sectorial Flow</button>
-        </div>
-        <button
-          onClick={() => navigate("/screener")}
-          className="px-5 py-2 text-sm font-semibold rounded-md bg-primary text-primary-foreground hover:brightness-110 transition-all"
-        >
-          Launch Terminal
-        </button>
-      </motion.nav>
+      {/* Fixed Navbar */}
+      <div className="fixed top-0 left-0 right-0 z-50 p-3">
+        <AppNavbar />
+      </div>
 
       {/* Hero */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
