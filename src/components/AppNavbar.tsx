@@ -7,6 +7,7 @@ import {
   Flame,
   Home,
   Eye,
+  Database,
 } from "lucide-react";
 
 const navItems = [
@@ -15,6 +16,7 @@ const navItems = [
   { path: "/daily-jones", label: "Daily Jones", icon: <TrendingUp size={14} /> },
   { path: "/r-factor", label: "R-Factor", icon: <Gauge size={14} /> },
   { path: "/sectorial-flow", label: "Sectorial Flow", icon: <Flame size={14} /> },
+  { path: "/historify", label: "Historify", icon: <Database size={14} /> },
 ];
 
 const AppNavbar = () => {
