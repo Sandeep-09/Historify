@@ -15,6 +15,7 @@ import {
   Eye,
 } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
+import AppNavbar from "@/components/AppNavbar";
 
 const features = [
   {
