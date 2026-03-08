@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import AppNavbar from "@/components/AppNavbar";
 
 type Signal = "BUY" | "SELL" | "NEUTRAL";
 
@@ -42,20 +43,20 @@ const stocksData: StockJones[] = [
 const SignalBadge = ({ signal }: { signal: Signal }) => {
   if (signal === "BUY") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-success/15 text-success border border-success/20">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-success/10 text-success border border-success/15">
         <TrendingUp size={10} /> BUY
       </span>
     );
   }
   if (signal === "SELL") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-destructive/15 text-destructive border border-destructive/20">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-destructive/10 text-destructive border border-destructive/15">
         <TrendingDown size={10} /> SELL
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-muted text-muted-foreground border border-border">
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-muted text-muted-foreground border border-border/50">
       <Minus size={10} /> —
     </span>
   );
@@ -71,41 +72,40 @@ const overallSignal = (jones: JonesData): Signal => {
 };
 
 const DailyJones = () => {
-  const navigate = useNavigate();
   const buyCount = stocksData.filter((s) => overallSignal(s.jones) === "BUY").length;
   const sellCount = stocksData.filter((s) => overallSignal(s.jones) === "SELL").length;
 
   return (
-    <div className="min-h-screen bg-background p-2 flex flex-col gap-2">
-      {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between px-4 py-2 bg-card border border-border rounded-md"
-      >
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate("/")} className="text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft size={18} />
-          </button>
-          <h1 className="font-sans text-sm font-bold text-foreground tracking-wide">DAILY JONES</h1>
-          <span className="px-2 py-0.5 text-[10px] font-bold bg-accent/10 text-accent rounded">CROSSOVER SIGNALS</span>
-        </div>
-        <div className="flex items-center gap-4 text-xs">
-          <span className="text-muted-foreground">
-            Bullish: <span className="text-success font-bold">{buyCount}</span>
-          </span>
-          <span className="text-muted-foreground">
-            Bearish: <span className="text-destructive font-bold">{sellCount}</span>
-          </span>
-          <span className="text-muted-foreground">
-            Total: <span className="text-foreground font-bold">{stocksData.length}</span>
-          </span>
-        </div>
-      </motion.header>
+    <div className="min-h-screen bg-background p-3 flex flex-col gap-3">
+      <AppNavbar />
 
-      {/* Legend */}
-      <div className="flex items-center gap-6 px-4 py-2 text-[10px] text-muted-foreground">
-        <span>Signal Logic: <span className="text-foreground">Price crossing above Jones = </span><span className="text-success font-bold">BUY</span> <span className="text-foreground">| Price crossing below Jones = </span><span className="text-destructive font-bold">SELL</span></span>
+      {/* Page Header */}
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
+            <TrendingUp size={16} className="text-accent" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-foreground tracking-tight">Daily Jones Crossover</h1>
+            <p className="text-xs text-muted-foreground">Cross above = Buy · Cross below = Sell</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-5 text-xs">
+          <div className="flex gap-4">
+            <div className="flex flex-col items-center">
+              <span className="text-success font-bold text-sm">{buyCount}</span>
+              <span className="text-[10px] text-muted-foreground">Bullish</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-destructive font-bold text-sm">{sellCount}</span>
+              <span className="text-[10px] text-muted-foreground">Bearish</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-foreground font-bold text-sm">{stocksData.length}</span>
+              <span className="text-[10px] text-muted-foreground">Total</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Table */}
@@ -113,51 +113,44 @@ const DailyJones = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="flex-1 bg-card border border-border rounded-md panel-glow overflow-hidden"
+        className="flex-1 bg-card border border-border rounded-xl panel-glow overflow-hidden"
       >
         <div className="overflow-auto scrollbar-thin h-full">
-          <table className="w-full text-xs">
-            <thead className="sticky top-0 z-10 bg-secondary/80 backdrop-blur-sm">
+          <table className="w-full text-xs table-modern">
+            <thead className="sticky top-0 z-10 bg-card">
               <tr>
-                <th className="text-left px-4 py-3 text-muted-foreground text-[10px] uppercase tracking-wider border-b border-border" rowSpan={2}>#</th>
-                <th className="text-left px-4 py-3 text-muted-foreground text-[10px] uppercase tracking-wider border-b border-border" rowSpan={2}>Stock</th>
-                <th className="text-right px-4 py-3 text-muted-foreground text-[10px] uppercase tracking-wider border-b border-border" rowSpan={2}>CMP</th>
-                <th className="text-center px-4 py-2 text-primary text-[10px] uppercase tracking-wider border-b border-border font-bold" colSpan={2}>Daily Jones</th>
-                <th className="text-center px-4 py-2 text-accent text-[10px] uppercase tracking-wider border-b border-border font-bold" colSpan={2}>Weekly Jones</th>
-                <th className="text-center px-4 py-2 text-warning text-[10px] uppercase tracking-wider border-b border-border font-bold" colSpan={2}>Monthly Jones</th>
-                <th className="text-center px-4 py-3 text-muted-foreground text-[10px] uppercase tracking-wider border-b border-border" rowSpan={2}>Overall</th>
+                <th rowSpan={2} className="w-10">#</th>
+                <th rowSpan={2}>Stock</th>
+                <th rowSpan={2} className="text-right">CMP</th>
+                <th colSpan={2} className="!text-center !text-primary !font-bold !border-b-primary/20">Daily Jones</th>
+                <th colSpan={2} className="!text-center !text-accent !font-bold !border-b-accent/20">Weekly Jones</th>
+                <th colSpan={2} className="!text-center !text-warning !font-bold !border-b-warning/20">Monthly Jones</th>
+                <th rowSpan={2} className="!text-center">Overall</th>
               </tr>
               <tr>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Level</th>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Signal</th>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Level</th>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Signal</th>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Level</th>
-                <th className="text-center px-3 py-1.5 text-muted-foreground text-[9px] border-b border-border">Signal</th>
+                <th className="!text-center !text-[9px] !py-1.5">Level</th>
+                <th className="!text-center !text-[9px] !py-1.5">Signal</th>
+                <th className="!text-center !text-[9px] !py-1.5">Level</th>
+                <th className="!text-center !text-[9px] !py-1.5">Signal</th>
+                <th className="!text-center !text-[9px] !py-1.5">Level</th>
+                <th className="!text-center !text-[9px] !py-1.5">Signal</th>
               </tr>
             </thead>
             <tbody>
               {stocksData.map((stock, i) => {
                 const overall = overallSignal(stock.jones);
                 return (
-                  <tr
-                    key={stock.symbol}
-                    className={`border-b border-border/30 hover:bg-secondary/20 transition-colors ${
-                      overall === "BUY" ? "hover:bg-success/5" : overall === "SELL" ? "hover:bg-destructive/5" : ""
-                    }`}
-                  >
-                    <td className="px-4 py-2.5 text-muted-foreground">{i + 1}</td>
-                    <td className="px-4 py-2.5 font-semibold text-foreground">{stock.symbol}</td>
-                    <td className="px-4 py-2.5 text-right font-mono text-foreground">{stock.price}</td>
-                    <td className="px-3 py-2.5 text-center font-mono text-primary/70">{stock.jones.daily.value}</td>
-                    <td className="px-3 py-2.5 text-center"><SignalBadge signal={stock.jones.daily.crossing} /></td>
-                    <td className="px-3 py-2.5 text-center font-mono text-accent/70">{stock.jones.weekly.value}</td>
-                    <td className="px-3 py-2.5 text-center"><SignalBadge signal={stock.jones.weekly.crossing} /></td>
-                    <td className="px-3 py-2.5 text-center font-mono text-warning/70">{stock.jones.monthly.value}</td>
-                    <td className="px-3 py-2.5 text-center"><SignalBadge signal={stock.jones.monthly.crossing} /></td>
-                    <td className="px-4 py-2.5 text-center">
-                      <SignalBadge signal={overall} />
-                    </td>
+                  <tr key={stock.symbol}>
+                    <td className="text-muted-foreground font-mono">{i + 1}</td>
+                    <td className="font-semibold text-foreground">{stock.symbol}</td>
+                    <td className="text-right font-mono text-foreground">{stock.price}</td>
+                    <td className="!text-center font-mono text-primary/60">{stock.jones.daily.value}</td>
+                    <td className="!text-center"><SignalBadge signal={stock.jones.daily.crossing} /></td>
+                    <td className="!text-center font-mono text-accent/60">{stock.jones.weekly.value}</td>
+                    <td className="!text-center"><SignalBadge signal={stock.jones.weekly.crossing} /></td>
+                    <td className="!text-center font-mono text-warning/60">{stock.jones.monthly.value}</td>
+                    <td className="!text-center"><SignalBadge signal={stock.jones.monthly.crossing} /></td>
+                    <td className="!text-center"><SignalBadge signal={overall} /></td>
                   </tr>
                 );
               })}
