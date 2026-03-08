@@ -86,8 +86,10 @@ const Index = () => {
         </div>
         <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
           <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-          <a href="#stats" className="hover:text-foreground transition-colors">Performance</a>
-          <a href="#cta" className="hover:text-foreground transition-colors">Access</a>
+          <button onClick={() => navigate("/screener")} className="hover:text-foreground transition-colors">Screener</button>
+          <button onClick={() => navigate("/daily-jones")} className="hover:text-foreground transition-colors">Daily Jones</button>
+          <button onClick={() => navigate("/r-factor")} className="hover:text-foreground transition-colors">R-Factor</button>
+          <button onClick={() => navigate("/sectorial-flow")} className="hover:text-foreground transition-colors">Sectorial Flow</button>
         </div>
         <button
           onClick={() => navigate("/screener")}

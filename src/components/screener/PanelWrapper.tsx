@@ -15,20 +15,20 @@ const PanelWrapper = ({ title, icon, children, className = "", headerRight }: Pa
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`bg-card border border-border rounded-md panel-glow flex flex-col overflow-hidden ${className}`}
+      className={`bg-card border border-border rounded-xl panel-glow flex flex-col overflow-hidden ${className}`}
     >
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-secondary/50">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
         <div className="flex items-center gap-2">
-          {icon && <span className="text-primary text-sm">{icon}</span>}
-          <h3 className="text-xs font-semibold font-sans uppercase tracking-wider text-foreground">{title}</h3>
+          {icon && <span className="text-primary">{icon}</span>}
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-foreground">{title}</h3>
         </div>
         {headerRight}
-        <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-primary/60 animate-pulse" />
-          <span className="text-[10px] text-muted-foreground">LIVE</span>
+        <div className="flex items-center gap-1.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+          <span className="text-[9px] text-muted-foreground font-medium tracking-wide">LIVE</span>
         </div>
       </div>
-      <div className="flex-1 overflow-auto scrollbar-thin p-2 text-xs">
+      <div className="flex-1 overflow-auto scrollbar-thin p-3 text-xs">
         {children}
       </div>
     </motion.div>

@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { ArrowLeft, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
+import AppNavbar from "@/components/AppNavbar";
 
 interface SectorStock {
   symbol: string;
@@ -148,29 +149,36 @@ const SectorialFlow = () => {
   const selected = selectedSector ? sectorsData[selectedSector] : null;
 
   return (
-    <div className="min-h-screen bg-background p-2 flex flex-col gap-2">
-      <motion.header
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between px-4 py-2 bg-card border border-border rounded-md"
-      >
+    <div className="min-h-screen bg-background p-3 flex flex-col gap-3">
+      <AppNavbar />
+
+      {/* Page Header */}
+      <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate("/")} className="text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft size={18} />
-          </button>
-          <Flame size={16} className="text-primary" />
-          <h1 className="font-sans text-sm font-bold text-foreground tracking-wide">SECTORIAL FLOW</h1>
-          <span className="px-2 py-0.5 text-[10px] font-bold bg-primary/10 text-primary rounded">HEAT MAP</span>
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Flame size={16} className="text-primary" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-foreground tracking-tight">Sectorial Flow</h1>
+            <p className="text-xs text-muted-foreground">Click a sector to drill into constituent stocks</p>
+          </div>
         </div>
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span>Bullish Sectors: <span className="text-success font-bold">{sectorKeys.filter(k => sectorsData[k].change > 0).length}</span></span>
-          <span>Bearish Sectors: <span className="text-destructive font-bold">{sectorKeys.filter(k => sectorsData[k].change < 0).length}</span></span>
+        <div className="flex items-center gap-4 text-xs">
+          <div className="flex gap-4">
+            <div className="flex flex-col items-center">
+              <span className="text-success font-bold text-sm">{sectorKeys.filter(k => sectorsData[k].change > 0).length}</span>
+              <span className="text-[10px] text-muted-foreground">Bullish</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-destructive font-bold text-sm">{sectorKeys.filter(k => sectorsData[k].change < 0).length}</span>
+              <span className="text-[10px] text-muted-foreground">Bearish</span>
+            </div>
+          </div>
         </div>
-      </motion.header>
+      </div>
 
       {/* Heat Map Legend */}
-      <div className="flex items-center gap-3 px-4 py-1.5 text-[10px] text-muted-foreground">
-        <span>Heat Scale:</span>
+      <div className="flex items-center gap-4 px-1 text-[10px] text-muted-foreground">
         <div className="flex items-center gap-1">
           <div className="w-4 h-3 rounded-sm" style={{ background: "hsl(var(--destructive) / 0.7)" }} />
           <span>-3%</span>
@@ -187,7 +195,6 @@ const SectorialFlow = () => {
           <div className="w-4 h-3 rounded-sm" style={{ background: "hsl(var(--success) / 0.7)" }} />
           <span>+3%</span>
         </div>
-        <span className="ml-4">Click a sector to see constituent stocks below</span>
       </div>
 
       {/* Sector Heat Map Grid */}
@@ -195,7 +202,7 @@ const SectorialFlow = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-3 md:grid-cols-5 gap-2"
+        className="grid grid-cols-3 md:grid-cols-5 gap-3"
       >
         {sectorKeys.map((key, i) => {
           const sector = sectorsData[key];
@@ -207,10 +214,10 @@ const SectorialFlow = () => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => setSelectedSector(isSelected ? null : key)}
-              className={`relative p-4 rounded-lg border transition-all duration-300 cursor-pointer text-left ${
+              className={`relative p-4 rounded-xl border transition-all duration-300 cursor-pointer text-left ${
                 isSelected
-                  ? "border-primary ring-1 ring-primary/30 shadow-[0_0_20px_hsl(var(--primary)/0.15)]"
-                  : "border-border/30 hover:border-border"
+                  ? "border-primary ring-1 ring-primary/30 shadow-[0_0_24px_hsl(var(--primary)/0.15)]"
+                  : "border-border/20 hover:border-border/50"
               }`}
               style={{ background: getHeatColor(sector.change) }}
             >
