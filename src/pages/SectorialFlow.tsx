@@ -214,10 +214,10 @@ const SectorialFlow = () => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => setSelectedSector(isSelected ? null : key)}
-              className={`relative p-4 rounded-lg border transition-all duration-300 cursor-pointer text-left ${
+              className={`relative p-4 rounded-xl border transition-all duration-300 cursor-pointer text-left ${
                 isSelected
-                  ? "border-primary ring-1 ring-primary/30 shadow-[0_0_20px_hsl(var(--primary)/0.15)]"
-                  : "border-border/30 hover:border-border"
+                  ? "border-primary ring-1 ring-primary/30 shadow-[0_0_24px_hsl(var(--primary)/0.15)]"
+                  : "border-border/20 hover:border-border/50"
               }`}
               style={{ background: getHeatColor(sector.change) }}
             >
