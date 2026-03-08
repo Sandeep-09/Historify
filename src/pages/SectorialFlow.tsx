@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { ArrowLeft, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
+import AppNavbar from "@/components/AppNavbar";
 
 interface SectorStock {
   symbol: string;
