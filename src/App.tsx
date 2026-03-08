@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Screener from "./pages/Screener";
 import DailyJones from "./pages/DailyJones";
+import RFactor from "./pages/RFactor";
+import SectorialFlow from "./pages/SectorialFlow";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,6 +22,8 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/screener" element={<Screener />} />
           <Route path="/daily-jones" element={<DailyJones />} />
+          <Route path="/r-factor" element={<RFactor />} />
+          <Route path="/sectorial-flow" element={<SectorialFlow />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
