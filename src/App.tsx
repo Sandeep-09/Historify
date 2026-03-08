@@ -8,6 +8,7 @@ import Screener from "./pages/Screener";
 import DailyJones from "./pages/DailyJones";
 import RFactor from "./pages/RFactor";
 import SectorialFlow from "./pages/SectorialFlow";
+import Historify from "./pages/Historify";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/daily-jones" element={<DailyJones />} />
           <Route path="/r-factor" element={<RFactor />} />
           <Route path="/sectorial-flow" element={<SectorialFlow />} />
+          <Route path="/historify" element={<Historify />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
