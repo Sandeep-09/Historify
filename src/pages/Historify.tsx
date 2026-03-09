@@ -1,19 +1,20 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { Download, Calendar, Clock, Database, Plus, X, Search } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Download, Calendar, Clock, Database, Plus, X, Search, Key, LogOut, Link, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
-import AppNavbar from "@/components/AppNavbar";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+const BACKEND = "http://localhost:8000";
+
 type Timeframe = "1min" | "5min" | "15min" | "30min" | "1hr" | "4hr" | "1day";
 type Preset = "1D" | "5D" | "1M" | "3M" | "6M" | "1Y" | "3Y" | "5Y" | "Custom";
+type AuthStep = "credentials" | "authorize" | "done";
 
 interface AddedStock {
   symbol: string;
-  name: string;
 }
 
 const timeframes: { value: Timeframe; label: string }[] = [
@@ -57,7 +58,202 @@ const getPresetDates = (preset: Preset): { from: Date; to: Date } => {
   return { from, to };
 };
 
+// ── Auth Panel ────────────────────────────────────────────────────────────────
+const AuthPanel = ({ onAuthenticated }: { onAuthenticated: () => void }) => {
+  const [step, setStep] = useState<AuthStep>("credentials");
+  const [appId, setAppId] = useState("");
+  const [secretKey, setSecretKey] = useState("");
+  const [authUrl, setAuthUrl] = useState("");
+  const [redirectPaste, setRedirectPaste] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleGetUrl = async () => {
+    setError("");
+    if (!appId.trim() || !secretKey.trim()) {
+      setError("Both App ID and Secret Key are required.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch(`${BACKEND}/auth/generate-url`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ app_id: appId.trim(), secret_key: secretKey.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to generate URL");
+      setAuthUrl(data.url);
+      setStep("authorize");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Error connecting to backend");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAuthorize = async () => {
+    setError("");
+    let authCode = redirectPaste.trim();
+    // If user pasted full URL, extract auth_code param
+    try {
+      const u = new URL(authCode);
+      authCode = u.searchParams.get("auth_code") || authCode;
+    } catch {
+      // plain code, use as-is
+    }
+    if (!authCode) {
+      setError("Paste the redirect URL or auth code.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch(`${BACKEND}/auth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ app_id: appId.trim(), secret_key: secretKey.trim(), auth_code: authCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Auth failed");
+      onAuthenticated();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Authorization failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-md bg-card border border-border rounded-2xl p-8 panel-glow"
+      >
+        {/* Logo */}
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Database size={18} className="text-primary" />
+          </div>
+          <div>
+            <h1 className="text-base font-bold text-foreground tracking-tight">Historify</h1>
+            <p className="text-[11px] text-muted-foreground">Fyers OHLCV Downloader</p>
+          </div>
+        </div>
+
+        {/* Step indicator */}
+        <div className="flex items-center gap-2 mb-6">
+          {(["credentials", "authorize"] as AuthStep[]).map((s, i) => (
+            <div key={s} className="flex items-center gap-2">
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+                step === s ? "bg-primary text-primary-foreground" :
+                (step === "authorize" && s === "credentials") ? "bg-primary/30 text-primary" : "bg-secondary text-muted-foreground"
+              }`}>
+                {i + 1}
+              </div>
+              <span className={`text-[11px] font-medium ${step === s ? "text-foreground" : "text-muted-foreground"}`}>
+                {s === "credentials" ? "Credentials" : "Authorize"}
+              </span>
+              {i === 0 && <ChevronRight size={12} className="text-border" />}
+            </div>
+          ))}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {step === "credentials" && (
+            <motion.div key="creds" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-4">
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block mb-1.5">App ID</label>
+                <input
+                  type="text"
+                  placeholder="e.g. XXXXXXXXXX-100"
+                  value={appId}
+                  onChange={(e) => setAppId(e.target.value)}
+                  className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block mb-1.5">Secret Key</label>
+                <input
+                  type="password"
+                  placeholder="Your Fyers app secret"
+                  value={secretKey}
+                  onChange={(e) => setSecretKey(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleGetUrl()}
+                  className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Get your credentials at{" "}
+                <span className="text-primary font-mono">myapi.fyers.in</span>. Set redirect URL to{" "}
+                <span className="text-primary font-mono">https://127.0.0.1/</span>.
+              </p>
+              {error && <p className="text-xs text-destructive">{error}</p>}
+              <button
+                onClick={handleGetUrl}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
+              >
+                <Key size={14} />
+                {loading ? "Connecting..." : "Generate Auth URL"}
+              </button>
+            </motion.div>
+          )}
+
+          {step === "authorize" && (
+            <motion.div key="auth" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="space-y-4">
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Click the button below to open Fyers login. After logging in, your browser will redirect to <span className="font-mono text-foreground">https://127.0.0.1/</span> — copy that full URL and paste it below.
+                </p>
+                <a
+                  href={authUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-primary/30 text-primary text-xs font-bold hover:bg-primary/5 transition-all"
+                >
+                  <Link size={13} />
+                  Open Fyers Login
+                </a>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block mb-1.5">Paste Redirect URL</label>
+                <input
+                  type="text"
+                  placeholder="https://127.0.0.1/?auth_code=..."
+                  value={redirectPaste}
+                  onChange={(e) => setRedirectPaste(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAuthorize()}
+                  className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                />
+              </div>
+              {error && <p className="text-xs text-destructive">{error}</p>}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setStep("credentials"); setError(""); }}
+                  className="px-4 py-2.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Back
+                </button>
+                <button
+                  onClick={handleAuthorize}
+                  disabled={loading}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
+                >
+                  {loading ? "Authorizing..." : "Connect"}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+};
+
+// ── Main Historify ────────────────────────────────────────────────────────────
 const Historify = () => {
+  const [authStatus, setAuthStatus] = useState<"checking" | "unauthenticated" | "authenticated">("checking");
   const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>("1day");
   const [selectedPreset, setSelectedPreset] = useState<Preset>("1M");
   const [customFrom, setCustomFrom] = useState<Date | undefined>(new Date(Date.now() - 30 * 86400000));
@@ -65,7 +261,20 @@ const Historify = () => {
   const [stockInput, setStockInput] = useState("");
   const [addedStocks, setAddedStocks] = useState<AddedStock[]>([]);
   const [selectedStocks, setSelectedStocks] = useState<Set<string>>(new Set());
-  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<Set<string>>(new Set());
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    fetch(`${BACKEND}/auth/status`)
+      .then((r) => r.json())
+      .then((d) => setAuthStatus(d.authenticated ? "authenticated" : "unauthenticated"))
+      .catch(() => setAuthStatus("unauthenticated"));
+  }, []);
+
+  const handleLogout = async () => {
+    await fetch(`${BACKEND}/auth/logout`, { method: "POST" });
+    setAuthStatus("unauthenticated");
+  };
 
   const dates = selectedPreset === "Custom"
     ? { from: customFrom || new Date(), to: customTo || new Date() }
@@ -73,28 +282,23 @@ const Historify = () => {
 
   const addStock = () => {
     const symbol = stockInput.trim().toUpperCase();
-    if (!symbol) return;
-    if (addedStocks.find((s) => s.symbol === symbol)) return;
-    setAddedStocks((prev) => [...prev, { symbol, name: symbol }]);
+    if (!symbol || addedStocks.find((s) => s.symbol === symbol)) return;
+    setAddedStocks((prev) => [...prev, { symbol }]);
     setSelectedStocks((prev) => new Set(prev).add(symbol));
     setStockInput("");
   };
 
   const removeStock = (symbol: string) => {
     setAddedStocks((prev) => prev.filter((s) => s.symbol !== symbol));
-    setSelectedStocks((prev) => {
-      const next = new Set(prev);
-      next.delete(symbol);
-      return next;
-    });
+    setSelectedStocks((prev) => { const n = new Set(prev); n.delete(symbol); return n; });
+    setErrors((prev) => { const n = { ...prev }; delete n[symbol]; return n; });
   };
 
   const toggleStock = (symbol: string) => {
     setSelectedStocks((prev) => {
-      const next = new Set(prev);
-      if (next.has(symbol)) next.delete(symbol);
-      else next.add(symbol);
-      return next;
+      const n = new Set(prev);
+      if (n.has(symbol)) n.delete(symbol); else n.add(symbol);
+      return n;
     });
   };
 
@@ -106,19 +310,33 @@ const Historify = () => {
     }
   };
 
-  const handleDownload = (symbol: string) => {
-    setDownloading(symbol);
-    setTimeout(() => {
-      const csvContent = `Date,Open,High,Low,Close,Volume\n2024-01-15,2940.00,2955.50,2935.00,2948.50,12400000\n2024-01-14,2932.00,2945.00,2928.00,2940.00,11200000`;
-      const blob = new Blob([csvContent], { type: "text/csv" });
+  const handleDownload = async (symbol: string) => {
+    setDownloading((prev) => new Set(prev).add(symbol));
+    setErrors((prev) => { const n = { ...prev }; delete n[symbol]; return n; });
+    try {
+      const params = new URLSearchParams({
+        symbol,
+        timeframe: selectedTimeframe,
+        date_from: formatDate(dates.from),
+        date_to: formatDate(dates.to),
+      });
+      const res = await fetch(`${BACKEND}/history?${params}`);
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Download failed");
+      }
+      const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `${symbol}_${selectedTimeframe}_${formatDate(dates.from)}_${formatDate(dates.to)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      setDownloading(null);
-    }, 800);
+    } catch (e: unknown) {
+      setErrors((prev) => ({ ...prev, [symbol]: e instanceof Error ? e.message : "Download failed" }));
+    } finally {
+      setDownloading((prev) => { const n = new Set(prev); n.delete(symbol); return n; });
+    }
   };
 
   const handleBulkDownload = () => {
@@ -126,12 +344,24 @@ const Historify = () => {
   };
 
   const daysDiff = Math.max(1, Math.ceil((dates.to.getTime() - dates.from.getTime()) / 86400000));
-  const candlesPerDay: Record<Timeframe, number> = { "1min": 375, "5min": 75, "15min": 25, "30min": 13, "1hr": 6, "4hr": 2, "1day": 1 };
+  const candlesPerDay: Record<Timeframe, number> = {
+    "1min": 375, "5min": 75, "15min": 25, "30min": 13, "1hr": 6, "4hr": 2, "1day": 1,
+  };
+
+  if (authStatus === "checking") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (authStatus === "unauthenticated") {
+    return <AuthPanel onAuthenticated={() => setAuthStatus("authenticated")} />;
+  }
 
   return (
     <div className="min-h-screen bg-background p-3 flex flex-col gap-3">
-      <AppNavbar />
-
       {/* Header */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-3">
@@ -143,15 +373,24 @@ const Historify = () => {
             <p className="text-xs text-muted-foreground">Download historical OHLCV data · 1 min to 1 day · Up to 5 years</p>
           </div>
         </div>
-        {selectedStocks.size > 0 && (
+        <div className="flex items-center gap-2">
+          {selectedStocks.size > 0 && (
+            <button
+              onClick={handleBulkDownload}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:brightness-110 transition-all"
+            >
+              <Download size={14} />
+              Download {selectedStocks.size} Stock{selectedStocks.size > 1 ? "s" : ""}
+            </button>
+          )}
           <button
-            onClick={handleBulkDownload}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:brightness-110 transition-all"
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all"
           >
-            <Download size={14} />
-            Download {selectedStocks.size} Stock{selectedStocks.size > 1 ? "s" : ""}
+            <LogOut size={13} />
+            Disconnect
           </button>
-        )}
+        </div>
       </div>
 
       {/* Controls */}
@@ -261,7 +500,7 @@ const Historify = () => {
         <div className="flex gap-2">
           <input
             type="text"
-            placeholder="Enter stock symbol (e.g. RELIANCE, TCS, INFY)..."
+            placeholder="Enter symbol (e.g. RELIANCE, TCS, NIFTY, BANKNIFTY)..."
             value={stockInput}
             onChange={(e) => setStockInput(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && addStock()}
@@ -323,8 +562,9 @@ const Historify = () => {
                 <AnimatePresence>
                   {addedStocks.map((stock) => {
                     const isSelected = selectedStocks.has(stock.symbol);
-                    const isDownloading = downloading === stock.symbol;
+                    const isDownloading = downloading.has(stock.symbol);
                     const estCandles = (daysDiff * candlesPerDay[selectedTimeframe]).toLocaleString();
+                    const err = errors[stock.symbol];
 
                     return (
                       <motion.tr
@@ -348,7 +588,10 @@ const Historify = () => {
                             )}
                           </button>
                         </td>
-                        <td className="font-semibold text-foreground font-mono">{stock.symbol}</td>
+                        <td>
+                          <span className="font-semibold text-foreground font-mono">{stock.symbol}</span>
+                          {err && <p className="text-[10px] text-destructive mt-0.5">{err}</p>}
+                        </td>
                         <td className="!text-center">
                           <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold">
                             {timeframes.find((t) => t.value === selectedTimeframe)?.label}
@@ -394,7 +637,7 @@ const Historify = () => {
           <div className="text-center py-16">
             <Database size={32} className="text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">No stocks added yet</p>
-            <p className="text-xs text-muted-foreground/60 mt-1">Type a stock symbol above and press Enter or click Add</p>
+            <p className="text-xs text-muted-foreground/60 mt-1">Type a symbol above and press Enter or click Add</p>
           </div>
         </motion.div>
       )}
